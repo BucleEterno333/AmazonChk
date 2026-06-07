@@ -1,9 +1,12 @@
+from urllib import response
+
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 import requests
 import time
 import os
-
+import sys
+print("Mensaje", flush=True)
 app = Flask(__name__)
 
 
@@ -52,7 +55,6 @@ class AmazonChecker:
                 timeout=60
             )
             result = response.json()
-            response = requests.post(self.api_url, json=data, headers=self.headers, timeout=60)
 
             # --- LOG DETALLADO ---
             print(f"📡 Status Code: {response.status_code}")
@@ -228,4 +230,6 @@ def check_multiple_cards():
         }), 500
 
 if __name__ == '__main__':
+    proxy_url = os.environ.get('PROXY_URL')
+    checker = AmazonChecker(proxy_url=proxy_url)
     app.run(host='0.0.0.0', port=5000, debug=False)
