@@ -6,7 +6,7 @@ import requests
 import time
 import os
 import sys
-print("Mensaje", flush=True)
+
 app = Flask(__name__)
 
 
@@ -31,9 +31,9 @@ class AmazonChecker:
                 'http': self.proxy_url,
                 'https': self.proxy_url
             }
-            print(f"🔄 Proxy configurado: {self.proxy_url.split('@')[0][:20]}...@...")  # Log parcial por seguridad
+            app.logger.debug(f"🔄 Proxy configurado: {self.proxy_url.split('@')[0][:20]}...@...")  # Log parcial por seguridad
         else:
-            print("⚠️ No se usará proxy")
+            app.logger.debug("⚠️ No se usará proxy")
     
     def check_single_card(self, card: str, cookies: str) -> dict:
         data = {
@@ -42,9 +42,9 @@ class AmazonChecker:
         }
         
         try:
-            print(f"➡️ Enviando a {self.api_url}")
-            print(f"📤 Payload: {data}")
-            print(f"🔑 Cookies (primeros 100 chars): {cookies[:100]}...")
+            app.logger.debug(f"➡️ Enviando a {self.api_url}")
+            app.logger.debug(f"📤 Payload: {data}")
+            app.logger.debug(f"🔑 Cookies (primeros 100 chars): {cookies[:100]}...")
 
             response = requests.post(
                 self.api_url, 
@@ -57,14 +57,14 @@ class AmazonChecker:
             result = response.json()
 
             # --- LOG DETALLADO ---
-            print(f"📡 Status Code: {response.status_code}")
-            print(f"📄 Raw Response Text: {response.text[:500]}")  # primeros 500 caracteres
+            app.logger.debug(f"📡 Status Code: {response.status_code}")
+            app.logger.debug(f"📄 Raw Response Text: {response.text[:500]}")  # primeros 500 caracteres
 
             try:
                 result = response.json()
-                print(f"📦 JSON Response: {result}")
+                app.logger.debug(f"📦 JSON Response: {result}")
             except:
-                print("❌ No se pudo parsear JSON")
+                app.logger.debug("❌ No se pudo parsear JSON")
             # ---------------------
                         
 
@@ -159,7 +159,7 @@ def check_card():
         card = data['card']
         cookies = data['cookies']
         
-        print(f"🔍 Verificando tarjeta: {card[:16]}...")
+        app.logger.debug(f"🔍 Verificando tarjeta: {card[:16]}...")
         
         result = checker.check_single_card(card, cookies)
         
@@ -191,11 +191,11 @@ def check_multiple_cards():
                 "error": "El campo 'cards' debe ser una lista"
             }), 400
         
-        print(f"🔍 Verificando {len(cards)} tarjetas...")
+        app.logger.debug(f"🔍 Verificando {len(cards)} tarjetas...")
         
         results = []
         for i, card in enumerate(cards, 1):
-            print(f"Procesando tarjeta {i}/{len(cards)}...")
+            app.logger.debug(f"Procesando tarjeta {i}/{len(cards)}...")
             
             result = checker.check_single_card(card, cookies)
             results.append({
@@ -230,6 +230,11 @@ def check_multiple_cards():
         }), 500
 
 if __name__ == '__main__':
+    import logging
+
+    # Configurar logging
+    logging.basicConfig(level=logging.DEBUG)
+
     proxy_url = os.environ.get('PROXY_URL')
     checker = AmazonChecker(proxy_url=proxy_url)
     app.run(host='0.0.0.0', port=5000, debug=False)
