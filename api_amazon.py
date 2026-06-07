@@ -24,6 +24,10 @@ class AmazonChecker:
         }
         
         try:
+            print(f"➡️ Enviando a {self.api_url}")
+            print(f"📤 Payload: {data}")
+            print(f"🔑 Cookies (primeros 100 chars): {cookies[:100]}...")
+
             response = requests.post(
                 self.api_url, 
                 json=data, 
@@ -31,7 +35,21 @@ class AmazonChecker:
                 timeout=60
             )
             result = response.json()
-            
+            response = requests.post(self.api_url, json=data, headers=self.headers, timeout=60)
+
+            # --- LOG DETALLADO ---
+            print(f"📡 Status Code: {response.status_code}")
+            print(f"📄 Raw Response Text: {response.text[:500]}")  # primeros 500 caracteres
+
+            try:
+                result = response.json()
+                print(f"📦 JSON Response: {result}")
+            except:
+                print("❌ No se pudo parsear JSON")
+            # ---------------------
+                        
+
+
             # Capturar el response original de Leviatan
             original_status = result.get("status", "⚠️ Error")
             original_message = result.get("message", "Sin mensaje")
