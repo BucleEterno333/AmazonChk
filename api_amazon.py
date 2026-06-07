@@ -31,9 +31,9 @@ class AmazonChecker:
                 'http': self.proxy_url,
                 'https': self.proxy_url
             }
-            app.logger.debug(f"🔄 Proxy configurado: {self.proxy_url.split('@')[0][:20]}...@...")  # Log parcial por seguridad
+            print(f"🔄 Proxy configurado: {self.proxy_url.split('@')[0][:20]}...@...", flush=True)  # Log parcial por seguridad
         else:
-            app.logger.debug("⚠️ No se usará proxy")
+            print("⚠️ No se usará proxy", flush=True    )
     
     def check_single_card(self, card: str, cookies: str) -> dict:
         data = {
@@ -42,9 +42,9 @@ class AmazonChecker:
         }
         
         try:
-            app.logger.debug(f"➡️ Enviando a {self.api_url}")
-            app.logger.debug(f"📤 Payload: {data}")
-            app.logger.debug(f"🔑 Cookies (primeros 100 chars): {cookies[:100]}...")
+            print(f"➡️ Enviando a {self.api_url}", flush=True)
+            print(f"📤 Payload: {data}", flush=True)
+            print(f"🔑 Cookies (primeros 100 chars): {cookies[:100]}...", flush=True)
 
             response = requests.post(
                 self.api_url, 
@@ -57,14 +57,14 @@ class AmazonChecker:
             result = response.json()
 
             # --- LOG DETALLADO ---
-            app.logger.debug(f"📡 Status Code: {response.status_code}")
-            app.logger.debug(f"📄 Raw Response Text: {response.text[:500]}")  # primeros 500 caracteres
+            print(f"📡 Status Code: {response.status_code}", flush=True)
+            print(f"📄 Raw Response Text: {response.text[:500]}", flush=True)  # primeros 500 caracteres
 
             try:
                 result = response.json()
-                app.logger.debug(f"📦 JSON Response: {result}")
+                print(f"📦 JSON Response: {result}", flush=True)
             except:
-                app.logger.debug("❌ No se pudo parsear JSON")
+                print("❌ No se pudo parsear JSON", flush=True)
             # ---------------------
                         
 
@@ -159,7 +159,7 @@ def check_card():
         card = data['card']
         cookies = data['cookies']
         
-        app.logger.debug(f"🔍 Verificando tarjeta: {card[:16]}...")
+        print(f"🔍 Verificando tarjeta: {card[:16]}...", flush=True)
         
         result = checker.check_single_card(card, cookies)
         
@@ -191,11 +191,11 @@ def check_multiple_cards():
                 "error": "El campo 'cards' debe ser una lista"
             }), 400
         
-        app.logger.debug(f"🔍 Verificando {len(cards)} tarjetas...")
+        print(f"🔍 Verificando {len(cards)} tarjetas...", flush=True)
         
         results = []
         for i, card in enumerate(cards, 1):
-            app.logger.debug(f"Procesando tarjeta {i}/{len(cards)}...")
+            print(f"Procesando tarjeta {i}/{len(cards)}...", flush=True)
             
             result = checker.check_single_card(card, cookies)
             results.append({
